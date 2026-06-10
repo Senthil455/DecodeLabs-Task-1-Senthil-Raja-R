@@ -68,6 +68,8 @@ class PasswordChecker:
         special = re.compile(r"[^a-zA-Z0-9]")
         return bool(special.search(password))
 
+    UNICODE_POOL = 150000
+
     def _calculate_entropy(self, password: str) -> float:
         pool = 0
         if re.search(r"[a-z]", password):
@@ -76,13 +78,16 @@ class PasswordChecker:
             pool += 26
         if re.search(r"\d", password):
             pool += 10
+
         if re.search(r"[^a-zA-Z0-9]", password):
-            pool += 32
+            if re.search(r"[^\x00-\x7F]", password):
+                pool += self.UNICODE_POOL
+            else:
+                pool += 32
 
         if pool == 0:
             return 0.0
-        entropy = len(password) * math.log2(pool)
-        return round(entropy, 2)
+        return round(len(password) * math.log2(pool), 2)
 
     def _classify(self, score: int) -> Strength:
         if score <= 2:
@@ -105,5 +110,5 @@ class PasswordChecker:
         if not self._check_digit(password):
             suggestions.append("Include at least one digit (0-9).")
         if not self._check_symbol(password):
-            suggestions.append("Include at least one special character (!@#$%^&*).")
+            suggestions.append("Include at least one special character (!@#$%^&* or Unicode).")
         return suggestions

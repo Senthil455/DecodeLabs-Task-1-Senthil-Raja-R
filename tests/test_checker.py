@@ -89,6 +89,18 @@ class TestPasswordChecker:
         strong = self._check("Abcd!23").entropy
         assert strong > weak
 
+    def test_unicode_entropy_higher_than_ascii(self):
+        ascii_symbol = self._check("Abcd!23").entropy
+        unicode_symbol = self._check("Abc✓123").entropy
+        assert unicode_symbol > ascii_symbol
+
+    def test_unicode_entropy_pool_size(self):
+        result = self._check("✓")
+        lower_pool = 32
+        expected_lower = len("✓") * __import__("math").log2(lower_pool)
+        assert result.entropy > expected_lower
+        assert result.entropy >= 10.0
+
     # --- Feedback ---
 
     def test_no_feedback_for_strong(self):

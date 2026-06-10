@@ -4,11 +4,21 @@ import sys
 from .checker import PasswordChecker
 
 
+def _safe_print(label: str, value: str) -> None:
+    try:
+        print(f"{label} : {value}")
+    except UnicodeEncodeError:
+        safe = value.encode(sys.stdout.encoding, errors="replace").decode(
+            sys.stdout.encoding
+        )
+        print(f"{label} : {safe}")
+
+
 def _render_result(password: str, verbose: bool) -> None:
     checker = PasswordChecker()
     result = checker.check(password)
 
-    print(f"Password : {password}")
+    _safe_print("Password", password)
     print(f"Strength : {result.strength.value}")
     print(f"Score    : {result.score}/{result.max_score}")
     print(f"Entropy  : {result.entropy:.2f} bits")
