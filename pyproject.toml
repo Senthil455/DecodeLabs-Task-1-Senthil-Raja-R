@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "password-strength-checker"
+version = "1.0.0"
+description = "A password strength checker with entropy analysis and actionable feedback"
+readme = "ReadMe.md"
+requires-python = ">=3.10"
+
+[project.scripts]
+pwcheck = "password_strength.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

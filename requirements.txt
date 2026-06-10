@@ -1,0 +1,3 @@
+# Core: zero runtime deps
+# Dev
+pytest>=8.0

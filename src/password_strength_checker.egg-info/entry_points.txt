@@ -1,0 +1,2 @@
+[console_scripts]
+pwcheck = password_strength.cli:main
